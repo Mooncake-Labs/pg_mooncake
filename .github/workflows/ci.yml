@@ -2,10 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [main, v0.3-dev]
+    branches: [main, "v*-dev", "v*-maint"]
     tags: ["v*"]
   pull_request:
-    branches: [main, v0.3-dev]
+    branches: [main, "v*-dev", "v*-maint"]
   workflow_dispatch:
 
 permissions:

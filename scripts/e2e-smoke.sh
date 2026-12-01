@@ -601,10 +601,10 @@ build_info() {
 # What runs, and whether DuckDB loads a duckdb_mooncake that speaks the same wire protocol as the one
 # users install: the DuckDB community extension for DuckDB v2.0.1, built from
 # COMMUNITY_DUCKDB_MOONCAKE_REF with moonlink_rpc at WIRE_MOONLINK_RPC_REV and no version check.
-# WIRE_MOONLINK_RPC_REV is the moonlink_rpc that duckdb_mooncake's Cargo.lock pins, an older moonlink revision
-# than the moonlink submodule; the RPC wire format hasn't changed between the two.
-WIRE_MOONLINK_RPC_REV=${WIRE_MOONLINK_RPC_REV:-c1a99ef01af878a5ffa77d1019ef4833a7907410}
-COMMUNITY_DUCKDB_MOONCAKE_REF=${COMMUNITY_DUCKDB_MOONCAKE_REF:-411925824a163ce523c7836faba8cb6c9d1011cc}
+# WIRE_MOONLINK_RPC_REV is the moonlink_rpc that duckdb_mooncake's Cargo.lock pins: moonlink v0.3.0, the
+# same revision as the moonlink submodule.
+WIRE_MOONLINK_RPC_REV=${WIRE_MOONLINK_RPC_REV:-db0ec14638971c16bc121a45be83aebaae95b292}
+COMMUNITY_DUCKDB_MOONCAKE_REF=${COMMUNITY_DUCKDB_MOONCAKE_REF:-37baf2f7a6869f82bd7d0df70d3a299916971fd5}
 scenario_build() {
   new_cluster build || return
   local r ver="" path="" pin head lock changes rc sha info

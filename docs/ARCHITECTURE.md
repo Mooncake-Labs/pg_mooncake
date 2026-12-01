@@ -1,6 +1,6 @@
 # pg_mooncake architecture
 
-**Submodule pins.** moonlink `db0ec146` (v0.3.0), pg_duckdb `v1.2.2` (duckdb/pg_duckdb), duckdb_mooncake `4119258`, on
+**Submodule pins.** moonlink `db0ec146` (v0.3.0), pg_duckdb `v1.2.2` (duckdb/pg_duckdb), duckdb_mooncake `37baf2f`, on
 DuckDB v2.0.1. This is the only place the docs list them. Statements tagged **[pins]**, here and in
 [AGENTS.md](../AGENTS.md), hold at these pins and must be re-verified when a pin moves.
 

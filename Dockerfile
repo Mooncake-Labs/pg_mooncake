@@ -52,6 +52,8 @@ RUN mkdir -p pg_duckdb/.git/modules/third_party/duckdb \
 
 COPY moonlink moonlink
 COPY src src
+# Upgrade scripts (pg_mooncake--<from>--<to>.sql), which cargo pgrx package copies from sql/.
+COPY sql sql
 RUN make package PG_VERSION=pg18 PG_CONFIG="$PG_CONFIG"
 
 FROM postgres:18

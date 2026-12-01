@@ -150,9 +150,9 @@ Needed only when you change `duckdb_mooncake/`. Build it with `make duckdb_moonc
 CMake: the devcontainer uses vcpkg via `VCPKG_TOOLCHAIN_PATH`, and distro packages such as Ubuntu 24.04's
 `libroaring-dev` 0.2.66 are too old. Corrosion and nanoarrow are fetched by CMake. Then copy
 `duckdb_mooncake/build/release/extension/mooncake/mooncake.duckdb_extension` into
-`<duckdb.extension_directory>/v1.4.1/linux_amd64/` **without** a `.info` file, which makes the bootstrap INSTALL a no-op,
+`<duckdb.extension_directory>/v2.0.1/linux_amd64/` **without** a `.info` file, which makes the bootstrap INSTALL a no-op,
 and set `duckdb.allow_unsigned_extensions = true` and `duckdb.autoinstall_known_extensions = false`. Both DuckDB trees
-(`pg_duckdb/third_party/duckdb`, `duckdb_mooncake/duckdb`) must be the same version (v1.4.1).
+(`pg_duckdb/third_party/duckdb`, `duckdb_mooncake/duckdb`) must be the same version (v2.0.1).
 
 ## 5. Pitfalls
 

@@ -1,6 +1,6 @@
 [package]
 name = "pg_mooncake"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 # Keep in sync with rust-toolchain.toml; .cargo/config.toml makes Cargo resolve dependencies that build with it.
 rust-version = "1.88"

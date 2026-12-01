@@ -39,11 +39,10 @@ server doesn't start (`could not create mooncake.data_directory ...: Permission 
 ### Option 2: From Source
 
 pg_mooncake supports Postgres 14 to 18 and is built with [Rust][rust-install] and [pgrx][pgrx-install]. It depends on
-[pg_duckdb][pgduckdb-link], which is included as a submodule and built from source along with DuckDB. The submodule is
-the `v1.0.0-mooncake` branch of [Mooncake-Labs/pg_duckdb][pgduckdb-fork-link] (tag `v1.0.0-mooncake.1`): pg_duckdb
-1.0.0 on DuckDB v1.4.1 plus the upstream fix for its TimeZone hook (duckdb/pg_duckdb#981), without which a
-configuration reload crashes every session that has run a DuckDB query. Use this pg_duckdb rather than a separately
-installed one.
+[pg_duckdb][pgduckdb-link] 1.2.1 or later, which is included as a submodule (pg_duckdb 1.2.2, on DuckDB v2.0.1) and
+built from source along with DuckDB. A separately installed pg_duckdb works too if it embeds DuckDB v2.0.1, as
+pg_duckdb 1.2.1 and 1.2.2 do: the `mooncake` DuckDB extension that `CREATE EXTENSION pg_mooncake` installs is built for
+one DuckDB version.
 
 **Prerequisites.**
 - Postgres 14 to 18, including the server development files (`pg_config` and headers).
@@ -73,7 +72,7 @@ cargo pgrx init --pg18=$(which pg_config)   # Replace with your Postgres version
 
 Then build and install pg_duckdb and pg_mooncake for that version:
 ```bash
-make pg_duckdb PG_VERSION=pg18              # Skip only if this bundled pg_duckdb (v1.0.0-mooncake.1) is installed
+make pg_duckdb PG_VERSION=pg18              # Skip if pg_duckdb 1.2.1 or later is already installed
 make install PG_VERSION=pg18
 ```
 
@@ -322,7 +321,6 @@ To build and test a change, see [AGENTS.md](AGENTS.md) and [TESTING.md](TESTING.
 [license-shield]: https://img.shields.io/badge/License-MIT-blue
 [mooncake-link]: https://mooncake.dev/
 [moonlink-link]: https://github.com/Mooncake-Labs/moonlink
-[pgduckdb-fork-link]: https://github.com/Mooncake-Labs/pg_duckdb/tree/v1.0.0-mooncake
 [pgduckdb-link]: https://github.com/duckdb/pg_duckdb
 [pgrx-install]: https://github.com/pgcentralfoundation/pgrx?tab=readme-ov-file#getting-started
 [rust-install]: https://www.rust-lang.org/tools/install

@@ -3,14 +3,10 @@ name = "pg_mooncake"
 version = "0.4.0"
 edition = "2021"
 # Keep in sync with rust-toolchain.toml; .cargo/config.toml makes Cargo resolve dependencies that build with it.
-rust-version = "1.88"
+rust-version = "1.96"
 
 [lib]
 crate-type = ["cdylib", "lib"]
-
-[[bin]]
-name = "pgrx_embed_pg_mooncake"
-path = "./src/bin/pgrx_embed.rs"
 
 [features]
 default = ["bgworker", "pg18"]
@@ -22,6 +18,7 @@ pg15 = ["pgrx/pg15"]
 pg16 = ["pgrx/pg16"]
 pg17 = ["pgrx/pg17"]
 pg18 = ["pgrx/pg18"]
+pg19 = ["pgrx/pg19"]
 
 [dependencies]
 libc = "0.2"
@@ -29,7 +26,7 @@ moonlink_rpc.path = "moonlink/src/moonlink_rpc"
 moonlink_service = { path = "moonlink/src/moonlink_service", optional = true }
 native-tls = "0.2"
 # Exact: cargo-pgrx (installed at this version by CI and the README) must match the pgrx crate.
-pgrx = "=0.16.1"
+pgrx = "=0.19.5"
 # The rust-postgres revision moonlink pins (moonlink/Cargo.toml), so Cargo resolves one copy of it, not two.
 postgres = { git = "https://github.com/Mooncake-Labs/rust-postgres.git", rev = "14c8e599f5551a8caa96ff5023685a6f537a1455" }
 postgres-native-tls = { git = "https://github.com/Mooncake-Labs/rust-postgres.git", rev = "14c8e599f5551a8caa96ff5023685a6f537a1455" }

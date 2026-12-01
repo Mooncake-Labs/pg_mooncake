@@ -1,4 +1,13 @@
-## 0.3.0 (unreleased) <!-- RC: set the date -->
+## 0.3.1 (unreleased)
+
+- moonlink 0.3.0 ([release][ml-v0.3.0]): the moonlink pinned by 0.3.0 plus tests and CI, and url 2.5.9 for
+  RUSTSEC-2026-0592 (a stack overflow in `Url::origin()` on nested `blob:` URLs).
+- README: mirroring from another server needs the password in the connection string; `.pgpass` is not read. A
+  `mooncake.create_table` call that fails is logged with its statement, connection string included.
+
+[ml-v0.3.0]: https://github.com/Mooncake-Labs/moonlink/releases/tag/v0.3.0
+
+## 0.3.0 (2026-11-29)
 
 pg_mooncake 0.3.0 is the first release of pg_mooncake built on [moonlink](https://github.com/Mooncake-Labs/moonlink).
 It keeps a columnstore mirror of a regular Postgres table in Iceberg, up to date through logical replication, and runs

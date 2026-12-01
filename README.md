@@ -25,9 +25,6 @@ For new users, we recommend using the Docker image to get started quickly:
 docker run --name mooncake --rm -e POSTGRES_PASSWORD=password mooncakelabs/pg_mooncake
 ```
 
-<!-- RC: publish mooncakelabs/pg_mooncake built from this release's Dockerfile (postgres:18 with the bundled pg_duckdb
-     and pg_mooncake built from source) and check that this command runs it. -->
-
 This will start Postgres with pg_mooncake preinstalled. You can then connect to it using `psql` with the default user `postgres`:
 ```bash
 docker exec -it mooncake psql -U postgres
@@ -47,7 +44,6 @@ the `v1.0.0-mooncake` branch of [Mooncake-Labs/pg_duckdb][pgduckdb-fork-link] (t
 1.0.0 on DuckDB v1.4.1 plus the upstream fix for its TimeZone hook (duckdb/pg_duckdb#981), without which a
 configuration reload crashes every session that has run a DuckDB query. Use this pg_duckdb rather than a separately
 installed one.
-<!-- RC: confirm the Postgres versions against the release test matrix. -->
 
 **Prerequisites.**
 - Postgres 14 to 18, including the server development files (`pg_config` and headers).
@@ -186,11 +182,18 @@ If you stop using pg_mooncake, drop all mirrors so that the slot is dropped and 
 
 **Mirroring from another server.** `mooncake.create_table` takes an optional connection string for the source:
 `CALL mooncake.create_table('trades_iceberg', 'trades', 'postgresql://user@host/db')`. The source server needs
-`wal_level = logical`, and the user needs permission to replicate and to alter the source table. moonlink stores the
-connection string in its metadata store (`moonlink_metadata_store.sqlite` in `mooncake.data_directory`), and some of
-its errors repeat it, so use one without a password: let `.pgpass`, `peer` or certificate authentication supply the
-credentials. pg_mooncake's own connection errors show only the host, port, database and user.
-<!-- RC: src_uri is not covered by the release tests; test it or drop this paragraph. -->
+`wal_level = logical`, and the user needs on it what [Roles](#self-hosting) lists for a local source: the `REPLICATION`
+attribute, `CREATE` on the database (for the publication), ownership of the source table and `SELECT` on it. The
+connection string must carry the password (after the user name, separated by a colon), unless the source accepts the
+user without one (`trust`): moonlink connects with its own Postgres client, which does not read `.pgpass` or the `PG*`
+environment variables, so a connection string without a password fails with `password missing`. Protect the password
+accordingly:
+
+- moonlink stores the connection string, password included, in its metadata store (`moonlink_metadata_store.sqlite`
+  in `mooncake.data_directory`, readable only by the server's OS user). Give the source user only the rights above.
+- If the call fails, Postgres logs it as the failing statement (`STATEMENT:  CALL mooncake.create_table(...)`) with
+  the connection string. Run it in a session with `SET log_min_error_statement = panic` to keep it out of the server
+  log. pg_mooncake's own connection errors show only the host, port, database and user.
 
 **Column types.** Mirrors store booleans, character and text types, integers, floating-point numbers, `numeric` (up to
 38 digits), `bytea`, dates, times and timestamps (not `timetz`), `uuid`, `json`/`jsonb`, `oid` and enums, and

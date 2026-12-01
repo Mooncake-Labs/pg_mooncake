@@ -185,12 +185,13 @@ If you stop using pg_mooncake, drop all mirrors so that the slot is dropped and 
 `wal_level = logical`, and the user needs on it what [Roles](#self-hosting) lists for a local source: the `REPLICATION`
 attribute, `CREATE` on the database (for the publication), ownership of the source table and `SELECT` on it. The
 connection string must carry the password (after the user name, separated by a colon), unless the source accepts the
-user without one (`trust`): moonlink connects with its own Postgres client, which does not read `.pgpass` or the `PG*`
-environment variables, so a connection string without a password fails with `password missing`. Protect the password
-accordingly:
+user without one (`trust`): pg_mooncake and moonlink connect with a Rust Postgres client that does not read `.pgpass`
+or the `PG*` environment variables, so a connection string without a password fails with `password missing`. Protect
+the password accordingly:
 
 - moonlink stores the connection string, password included, in its metadata store (`moonlink_metadata_store.sqlite`
-  in `mooncake.data_directory`, readable only by the server's OS user). Give the source user only the rights above.
+  in `mooncake.data_directory`, owned by the server's OS user with mode 0700 or 0750). Give the source user only the
+  rights above.
 - If the call fails, Postgres logs it as the failing statement (`STATEMENT:  CALL mooncake.create_table(...)`) with
   the connection string. Run it in a session with `SET log_min_error_statement = panic` to keep it out of the server
   log. pg_mooncake's own connection errors show only the host, port, database and user.

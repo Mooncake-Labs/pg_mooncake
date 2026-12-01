@@ -2,8 +2,9 @@
 
 - moonlink 0.3.0 ([release][ml-v0.3.0]): the moonlink pinned by 0.3.0 plus tests and CI, and url 2.5.9 for
   RUSTSEC-2026-0592 (a stack overflow in `Url::origin()` on nested `blob:` URLs).
-- README: mirroring from another server needs the password in the connection string; `.pgpass` is not read. A
-  `mooncake.create_table` call that fails is logged with its statement, connection string included.
+- README: mirroring from another server needs the password in the connection string. This corrects 0.3.0's advice
+  (README and Known limitations) to use `.pgpass`, which is not read. A `mooncake.create_table` call that fails is
+  logged with its statement, connection string included.
 
 [ml-v0.3.0]: https://github.com/Mooncake-Labs/moonlink/releases/tag/v0.3.0
 

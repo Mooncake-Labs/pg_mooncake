@@ -38,14 +38,15 @@ server doesn't start (`could not create mooncake.data_directory ...: Permission 
 
 ### Option 2: From Source
 
-pg_mooncake supports Postgres 14 to 18 and is built with [Rust][rust-install] and [pgrx][pgrx-install]. It depends on
+pg_mooncake supports Postgres 14 to 19 and is built with [Rust][rust-install] and [pgrx][pgrx-install]. It depends on
 [pg_duckdb][pgduckdb-link] 1.2.1 or later, which is included as a submodule (pg_duckdb 1.2.2, on DuckDB v2.0.1) and
 built from source along with DuckDB. A separately installed pg_duckdb works too if it embeds DuckDB v2.0.1, as
 pg_duckdb 1.2.1 and 1.2.2 do: the `mooncake` DuckDB extension that `CREATE EXTENSION pg_mooncake` installs is built for
 one DuckDB version.
 
 **Prerequisites.**
-- Postgres 14 to 18, including the server development files (`pg_config` and headers).
+- Postgres 14 to 19, including the server development files (`pg_config` and headers). For Postgres 14 and 15, use
+  14.19 or later and 15.14 or later: pg_duckdb 1.2 doesn't build against earlier minor releases.
 - [rustup][rust-install]. The Rust version is pinned in `rust-toolchain.toml`, and rustup installs it on first use.
 - [The build tools for DuckDB][duckdb-install] (a C++ compiler, CMake, Ninja) and libclang, which pgrx uses to generate
   bindings.
@@ -66,7 +67,7 @@ cd pg_mooncake
 
 Install pgrx and point it at your Postgres:
 ```bash
-cargo install --locked cargo-pgrx@0.16.1
+cargo install --locked cargo-pgrx@0.19.5
 cargo pgrx init --pg18=$(which pg_config)   # Replace with your Postgres version
 ```
 
@@ -284,6 +285,24 @@ CALL mooncake.create_table('trades_iceberg', 'trades');
 Dropping a mirror always succeeds, even while moonlink is down. Moonlink then keeps its copy until the mirror is
 created again under the same name, which removes it. After a crash, if a mirror looks wrong, do the same.
 
+## Upgrading from 0.3
+
+0.4.0 moves to pg_duckdb 1.2 and DuckDB v2.0.1. Mirrors and their data are kept; moonlink and its storage are unchanged.
+
+<!-- RC: the signed mooncake DuckDB extension for DuckDB v2.0.1 must be in the community repository before this is
+     published. -->
+1. Upgrade only once the `mooncake` DuckDB extension for DuckDB v2.0.1 is available from the community repository.
+   pg_duckdb installs and loads every DuckDB extension of a database when DuckDB starts, so with the new binaries and
+   no such build, every DuckDB query in a database with pg_mooncake fails, mirror reads included.
+2. Build and install pg_duckdb 1.2.2 and pg_mooncake 0.4.0 (see [Installation](#installation)), then restart Postgres.
+3. In each database that has pg_mooncake:
+   ```sql
+   ALTER EXTENSION pg_duckdb UPDATE;
+   ALTER EXTENSION pg_mooncake UPDATE;
+   ```
+   pg_duckdb must be updated first: `ALTER EXTENSION pg_mooncake UPDATE` refuses to run while it is older than 1.2.1.
+   The pg_mooncake update installs the `mooncake` DuckDB extension for DuckDB v2.0.1.
+
 ## Coming from 0.1.x
 
 pg_mooncake 0.3.0 is a new architecture. 0.1.x stored data in its own columnstore tables; 0.3.0 keeps your data in
@@ -297,8 +316,8 @@ regular Postgres tables and mirrors them into Iceberg through logical replicatio
 3. Delete 0.1's data files, which `DROP EXTENSION` leaves behind: `$PGDATA/mooncake_local_tables/` and
    `$PGDATA/mooncake_local_cache/`, and, if you set `mooncake.default_bucket`, the `mooncake_<database>_<table>_<oid>/`
    prefixes in that bucket.
-4. Install 0.3.0 (see [Installation](#installation)). Add `pg_duckdb,pg_mooncake` to `shared_preload_libraries`, set
-   `wal_level = logical` and `duckdb.allow_community_extensions = true`, and restart Postgres before
+4. Install pg_mooncake (see [Installation](#installation)). Add `pg_duckdb,pg_mooncake` to `shared_preload_libraries`,
+   set `wal_level = logical` and `duckdb.allow_community_extensions = true`, and restart Postgres before
    `CREATE EXTENSION pg_mooncake CASCADE`.
 
 Then follow the [Quick Start](#quick-start). See the [CHANGELOG](CHANGELOG.md) for what 0.3.0 does and its known

@@ -10,7 +10,8 @@
 //!
 //! The planner hook covers INSERT, UPDATE, DELETE and MERGE (including data-modifying CTEs); the utility hook covers
 //! TRUNCATE, COPY FROM, renames (including ALTER INDEX ... RENAME, which Postgres applies to tables too), SET SCHEMA,
-//! SET ACCESS METHOD, ATTACH PARTITION and INHERIT.
+//! SET ACCESS METHOD, ATTACH PARTITION and INHERIT. The utility hook also routes COPY TO STDOUT on a mirror
+//! through its DuckDB scan.
 
 use crate::utils::is_mirror;
 use pgrx::pg_sys;
@@ -60,6 +61,7 @@ unsafe extern "C-unwind" fn mooncake_process_utility(
     if !pstmt.is_null() {
         check_utility_statement((*pstmt).utilityStmt);
     }
+    let pstmt = crate::table::rewrite_copy_to_stdout(pstmt);
     match PREV_PROCESS_UTILITY_HOOK {
         Some(prev) => prev(
             pstmt,

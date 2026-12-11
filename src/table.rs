@@ -1,6 +1,8 @@
 use core::ffi::{c_char, c_int, c_void};
 use pgrx::prelude::*;
+use pgrx::PgList;
 use std::ffi::CString;
+use std::ptr::null_mut;
 
 extern "C" {
     fn RegisterDuckdbTableAm(name: *const c_char, am: *const pg_sys::TableAmRoutine) -> bool;
@@ -64,6 +66,104 @@ pub(crate) fn init() {
     let name = CString::new("mooncake").expect("name should not contain an internal 0 byte");
     let res = unsafe { RegisterDuckdbTableAm(name.as_ptr(), std::ptr::addr_of!(MOONCAKE_AM)) };
     assert!(res, "error registering mooncake table AM");
+}
+
+pub(crate) unsafe fn rewrite_copy_to_stdout(
+    pstmt: *mut pg_sys::PlannedStmt,
+) -> *mut pg_sys::PlannedStmt {
+    if pstmt.is_null()
+        || (*pstmt).utilityStmt.is_null()
+        || (*(*pstmt).utilityStmt).type_ != pg_sys::NodeTag::T_CopyStmt
+    {
+        return pstmt;
+    }
+    let copy = &*(*pstmt).utilityStmt.cast::<pg_sys::CopyStmt>();
+    if copy.is_from || copy.relation.is_null() || !copy.filename.is_null() {
+        return pstmt;
+    }
+
+    let lock = pg_sys::AccessShareLock as pg_sys::LOCKMODE;
+    let relid = pg_sys::RangeVarGetRelidExtended(
+        copy.relation,
+        lock,
+        pg_sys::RVROption::RVR_MISSING_OK as _,
+        None,
+        null_mut(),
+    );
+    if relid == pg_sys::InvalidOid {
+        return pstmt;
+    }
+    if !crate::utils::is_mirror(relid) {
+        pg_sys::UnlockRelationOid(relid, lock);
+        return pstmt;
+    }
+
+    let rel = pg_sys::table_open(relid, pg_sys::NoLock as _);
+    let attnums =
+        PgList::<c_int>::from_pg(pg_sys::CopyGetAttnums((*rel).rd_att, rel, copy.attlist));
+    check_copy_permissions(rel, lock, &attnums);
+    // PostgreSQL itself uses a SELECT for COPY TO when row security applies.
+    if pg_sys::check_enable_rls(relid, pg_sys::InvalidOid, false)
+        == pg_sys::CheckEnableRlsResult::RLS_ENABLED as c_int
+    {
+        pg_sys::table_close(rel, pg_sys::NoLock as _);
+        return pstmt;
+    }
+    let from = pg_sys::makeRangeVar(
+        pg_sys::get_namespace_name((*(*rel).rd_rel).relnamespace),
+        pg_sys::pstrdup((*(*rel).rd_rel).relname.data.as_ptr()),
+        -1,
+    );
+    (*from).inh = false;
+    pg_sys::table_close(rel, pg_sys::NoLock as _);
+
+    let mut targets = PgList::<pg_sys::ResTarget>::new();
+    for attnum in attnums.iter_int() {
+        let name = pg_sys::get_attname(relid, attnum as _, false);
+        let mut column = PgBox::<pg_sys::ColumnRef>::alloc_node(pg_sys::NodeTag::T_ColumnRef);
+        column.fields = pg_sys::lappend(null_mut(), pg_sys::makeString(name).cast());
+        column.location = -1;
+        let mut target = PgBox::<pg_sys::ResTarget>::alloc_node(pg_sys::NodeTag::T_ResTarget);
+        target.val = column.into_pg().cast();
+        target.location = -1;
+        targets.push(target.into_pg());
+    }
+    let mut query = PgBox::<pg_sys::SelectStmt>::alloc_node(pg_sys::NodeTag::T_SelectStmt);
+    query.fromClause = pg_sys::lappend(null_mut(), from.cast());
+    query.targetList = targets.into_pg();
+
+    let rewritten: *mut pg_sys::PlannedStmt = pg_sys::copyObjectImpl(pstmt.cast()).cast();
+    let copy = &mut *(*rewritten).utilityStmt.cast::<pg_sys::CopyStmt>();
+    copy.query = query.into_pg().cast();
+    copy.relation = null_mut();
+    copy.attlist = null_mut();
+    rewritten
+}
+
+unsafe fn check_copy_permissions(
+    rel: pg_sys::Relation,
+    lock: pg_sys::LOCKMODE,
+    attnums: &PgList<c_int>,
+) {
+    // The DuckDB planner does not retain the mirror's table and column ACLs in the rewritten plan.
+    let pstate = pg_sys::make_parsestate(null_mut());
+    let item = pg_sys::addRangeTableEntryForRelation(pstate, rel, lock, null_mut(), false, false);
+    #[cfg(any(feature = "pg14", feature = "pg15"))]
+    let perms = &mut *(*item).p_rte;
+    #[cfg(not(any(feature = "pg14", feature = "pg15")))]
+    let perms = &mut *(*item).p_perminfo;
+    perms.requiredPerms = pg_sys::ACL_SELECT as _;
+    for attnum in attnums.iter_int() {
+        perms.selectedCols = pg_sys::bms_add_member(
+            perms.selectedCols,
+            attnum - pg_sys::FirstLowInvalidHeapAttributeNumber,
+        );
+    }
+    #[cfg(any(feature = "pg14", feature = "pg15"))]
+    pg_sys::ExecCheckRTPerms((*pstate).p_rtable, true);
+    #[cfg(not(any(feature = "pg14", feature = "pg15")))]
+    pg_sys::ExecCheckPermissions((*pstate).p_rtable, (*pstate).p_rteperminfos, true);
+    pg_sys::free_parsestate(pstate);
 }
 
 #[pg_extern(sql = "

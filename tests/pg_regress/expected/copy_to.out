@@ -18,3 +18,21 @@ RESET ROLE;
 DROP TABLE copy_out.mirror, copy_out.source;
 DROP SCHEMA copy_out;
 DROP ROLE mooncake_copy_reader;
+CREATE SCHEMA "Copy Schema";
+CREATE TABLE "Copy Schema"."Src ""Q""" (id int PRIMARY KEY, "Mixed Col" text);
+INSERT INTO "Copy Schema"."Src ""Q""" VALUES (1, 'x');
+CALL mooncake.create_table('"Copy Schema"."Mirror ""Q"""', '"Copy Schema"."Src ""Q"""');
+COPY "Copy Schema"."Mirror ""Q""" TO STDOUT;
+1	x
+CREATE ROLE mooncake_copy_columns;
+GRANT USAGE ON SCHEMA "Copy Schema" TO mooncake_copy_columns;
+GRANT SELECT (id) ON "Copy Schema"."Mirror ""Q""" TO mooncake_copy_columns;
+SET ROLE mooncake_copy_columns;
+COPY "Copy Schema"."Mirror ""Q""" TO STDOUT;
+ERROR:  permission denied for table Mirror "Q"
+COPY "Copy Schema"."Mirror ""Q""" ("Mixed Col") TO STDOUT;
+ERROR:  permission denied for table Mirror "Q"
+RESET ROLE;
+DROP TABLE "Copy Schema"."Mirror ""Q""", "Copy Schema"."Src ""Q""";
+DROP SCHEMA "Copy Schema";
+DROP ROLE mooncake_copy_columns;

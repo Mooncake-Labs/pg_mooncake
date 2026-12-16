@@ -78,6 +78,8 @@ pub(crate) unsafe fn rewrite_copy_to_stdout(
         return pstmt;
     }
     let copy = &*(*pstmt).utilityStmt.cast::<pg_sys::CopyStmt>();
+    // Only COPY TO STDOUT is rewritten. Server-side files and programs keep PostgreSQL's own path, which
+    // fails on a mirror as before.
     if copy.is_from || copy.relation.is_null() || !copy.filename.is_null() {
         return pstmt;
     }
@@ -99,6 +101,12 @@ pub(crate) unsafe fn rewrite_copy_to_stdout(
     }
 
     let rel = pg_sys::table_open(relid, pg_sys::NoLock as _);
+    // A partitioned table can be declared USING mooncake (PostgreSQL 17 and later). Leave it to PostgreSQL,
+    // which rejects COPY TO on it, instead of returning its (empty) contents.
+    if (*(*rel).rd_rel).relkind != pg_sys::RELKIND_RELATION as c_char {
+        pg_sys::table_close(rel, pg_sys::NoLock as _);
+        return pstmt;
+    }
     let attnums =
         PgList::<c_int>::from_pg(pg_sys::CopyGetAttnums((*rel).rd_att, rel, copy.attlist));
     check_copy_permissions(rel, lock, &attnums);

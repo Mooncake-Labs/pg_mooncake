@@ -1,3 +1,27 @@
+## 0.4.0 (unreleased) <!-- RC: set the date -->
+
+pg_mooncake 0.4.0 runs on upstream pg_duckdb 1.2 and DuckDB v2.0.1. It is based on the pg_duckdb 1.2 and DuckDB 2.0
+integration proposed by Feng Ruohang (Vonng).
+
+### Upgrading from 0.3
+- Install pg_duckdb 1.2.1 or later (the bundled one is 1.2.2) and pg_mooncake 0.4.0, restart Postgres, then run
+  `ALTER EXTENSION pg_duckdb UPDATE;` and `ALTER EXTENSION pg_mooncake UPDATE;` in each database that has
+  pg_mooncake. Mirrors are kept: moonlink and its data are unchanged. See the README's
+  [Upgrading from 0.3](README.md#upgrading-from-03).
+- `ALTER EXTENSION pg_mooncake UPDATE` refuses to run while pg_duckdb is older than 1.2.1, and installs the `mooncake`
+  DuckDB extension for DuckDB v2.0.1.
+
+### Changed
+- pg_duckdb is upstream duckdb/pg_duckdb 1.2.2, on DuckDB v2.0.1, instead of the Mooncake-Labs fork of pg_duckdb
+  1.0.0. pg_duckdb has had the TimeZone hook fix (duckdb/pg_duckdb#981) since 1.1.0, so the fork is no longer
+  needed.
+- The `mooncake` DuckDB extension (duckdb_mooncake) is built for DuckDB v2.0.1, using DuckDB 2.0's extension APIs.
+- `CREATE EXTENSION pg_mooncake` requires pg_duckdb 1.2.1 or later, the first pg_duckdb on DuckDB v2.0.1, and says
+  so if an older one is installed.
+- Supports PostgreSQL 19. PostgreSQL 14 and 15 need minor release 14.19 and 15.14 or later, which pg_duckdb 1.2 needs
+  to build.
+- Built with pgrx 0.19.5 and Rust 1.96 (`rust-toolchain.toml`).
+
 ## 0.3.1 (unreleased)
 
 - moonlink 0.3.0 ([release][ml-v0.3.0]): the moonlink pinned by 0.3.0 plus tests and CI, and url 2.5.9 for

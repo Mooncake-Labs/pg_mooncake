@@ -16,11 +16,11 @@ from the PostgreSQL apt repository and the Rust toolchain from `rust-toolchain.t
 - `duckdb_mooncake` builds `mooncake.duckdb_extension` from the submodule (cached per submodule commit) for the other
   jobs, and checks that it was built for `DUCKDB_VERSION` in the `Makefile`. That version must equal pg_duckdb's
   (`pg_duckdb/Makefile`); the setup action fails otherwise.
-- `test` builds pg_duckdb and runs `make test` on PostgreSQL 14 to 18, with that extension in
+- `test` builds pg_duckdb and runs `make test` on PostgreSQL 14 to 19, with that extension in
   `duckdb.extension_directory` as described below. The PostgreSQL 18 job also runs `cargo clippy -- -D warnings` with
   the default features.
-- `e2e` runs `scripts/e2e-build-info.sh` for the downloaded extension and then `scripts/e2e-smoke.sh` on PostgreSQL 17
-  and 18, on pushes and manual runs only (about 25 minutes each). It passes only if the script exits 0 with
+- `e2e` runs `scripts/e2e-build-info.sh` for the downloaded extension and then `scripts/e2e-smoke.sh` on PostgreSQL 17,
+  18 and 19, on pushes and manual runs only (about 25 minutes each). It passes only if the script exits 0 with
   `GATE e2e-smoke PASS` as its last line. The run summary lists the failures, skipped checks and fixed bugs; logs are
   attached as artifacts.
 - `docker` builds the Docker image from the checkout (not pushed) and runs it, on pushes and manual runs only: a mirror
@@ -49,12 +49,12 @@ directories a server must refuse (a symbolic link, mode 0777, the data directory
 crashes a backend (and so restarts every Postgres process) fails its check. After the crash, the moonlink background
 worker must come back without a crash loop, `mooncake.list_tables()` must answer, and dropping and re-creating the
 mirror must give the heap contents. It also checks that the duckdb_mooncake that DuckDB loads is built from the
-submodule commit that the DuckDB community extension for DuckDB v1.4.1 uses, with the same moonlink wire protocol.
+submodule commit that the DuckDB community extension for DuckDB v2.0.1 uses, with the same moonlink wire protocol.
 
-Requirements: Linux, bash 4 or later, GNU coreutils, GNU find, procps, python3, and a PostgreSQL install (tested with 17
-and 18) with pg_duckdb and pg_mooncake installed and the submodules checked out. The script checks its tool requirements
-before it starts. It runs about 25 minutes, creates clusters and their sockets under `$E2E_DIR` on `$PGPORT`, and stops
-them when done.
+Requirements: Linux, bash 4 or later, GNU coreutils, GNU find, procps, python3, and a PostgreSQL install (tested with
+17, 18 and 19) with pg_duckdb and pg_mooncake installed and the submodules checked out. The script checks its tool
+requirements before it starts. It runs about 25 minutes, creates clusters and their sockets under `$E2E_DIR` on
+`$PGPORT`, and stops them when done.
 
 ```bash
 PG_PREFIX=/path/to/pg17 \
@@ -67,11 +67,11 @@ E2E_DIR=/tmp/pg_mooncake-e2e \
   `PATH`. Its major version must match the argument. For a pgrx-managed PostgreSQL that is
   `$(dirname "$(dirname "$(cargo pgrx info pg-config pg17)")")`.
 - `DUCKDB_EXTENSION_DIR` (required) becomes `duckdb.extension_directory` of every test cluster. Put a locally built
-  `mooncake.duckdb_extension` in `<dir>/v1.4.1/linux_amd64/` (see "Using a locally built duckdb_mooncake" in
+  `mooncake.duckdb_extension` in `<dir>/v2.0.1/linux_amd64/` (see "Using a locally built duckdb_mooncake" in
   `AGENTS.md`). With an empty directory, `CREATE EXTENSION pg_mooncake` installs the community build instead, which
   has no build record (next item), so the gate can't pass on it.
 - After building duckdb_mooncake and copying it there, run
-  `scripts/e2e-build-info.sh <dir>/v1.4.1/linux_amd64/mooncake.duckdb_extension` from the checkout that built it. It
+  `scripts/e2e-build-info.sh <dir>/v2.0.1/linux_amd64/mooncake.duckdb_extension` from the checkout that built it. It
   writes `mooncake.duckdb_extension.build-info` (the file's sha256, the duckdb_mooncake commit, whether that checkout
   had local changes, and its moonlink_rpc source). The `build` scenario checks that record against the loaded file and
   the submodule pins. If the script can't establish one of these values, it records `unknown` (which the gate

@@ -31,7 +31,7 @@ help:
 	@echo "  check-rust-postgres  Check that rust-postgres is pinned to moonlink's revision"
 	@echo ""
 	@echo "Options:"
-	@echo "  PG_VERSION           pg14, pg15, pg16, pg17, or pg18 (default)"
+	@echo "  PG_VERSION           pg14, pg15, pg16, pg17, pg18 (default), or pg19"
 	@echo "  PG_CONFIG            pg_config of the PostgreSQL to build for (default: the one cargo pgrx init"
 	@echo "                       registered for PG_VERSION); must be the same major as PG_VERSION"
 
@@ -62,7 +62,7 @@ clean:
 
 # DuckDB version duckdb_mooncake is built for; it must equal pg_duckdb's (DUCKDB_VERSION in pg_duckdb/Makefile), which
 # CI checks.
-DUCKDB_VERSION := v1.4.1
+DUCKDB_VERSION := v2.0.1
 
 duckdb_mooncake:
 	@$(MAKE) -C duckdb_mooncake GEN=ninja OVERRIDE_GIT_DESCRIBE=$(DUCKDB_VERSION)

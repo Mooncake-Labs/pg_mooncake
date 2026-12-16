@@ -1,0 +1,22 @@
+-- A query on a mirror runs in DuckDB, which EXPLAIN shows.
+CREATE TABLE ex (a int PRIMARY KEY, b text);
+CALL mooncake.create_table('ex_mc', 'ex');
+EXPLAIN (COSTS OFF) SELECT count(*) FROM ex_mc;
+          QUERY PLAN          
+------------------------------
+ Custom Scan (DuckDBScan)
+   DuckDB Execution Plan: 
+ 
+ ╭─ Ungrouped Aggregate ────╮
+ │ Aggregates: count_star() │
+ │ ~1 row                   │
+ ╰─────────────┬────────────╯
+ ╭─ Mooncake Scan ──────────╮
+ │ Table: ex_mc             │
+ │ ~1 row                   │
+ ╰──────────────────────────╯
+ 
+ 
+(13 rows)
+
+DROP TABLE ex_mc, ex;

@@ -1,7 +1,7 @@
 # pg_mooncake architecture
 
-**Submodule pins.** moonlink `db0ec146` (v0.3.0), pg_duckdb `v1.0.0-mooncake.1` (Mooncake-Labs/pg_duckdb), duckdb_mooncake
-`bd9e5f3`, on DuckDB v1.4.1. This is the only place the docs list them. Statements tagged **[pins]**, here and in
+**Submodule pins.** moonlink `db0ec146` (v0.3.0), pg_duckdb `v1.2.2` (duckdb/pg_duckdb), duckdb_mooncake `37baf2f`, on
+DuckDB v2.0.1. This is the only place the docs list them. Statements tagged **[pins]**, here and in
 [AGENTS.md](../AGENTS.md), hold at these pins and must be re-verified when a pin moves.
 
 ## Processes and data flow
@@ -129,5 +129,5 @@ data file paths (concatenated bytes), puffin file paths (concatenated bytes)
 | Artifact | Built from | Notes |
 |---|---|---|
 | `pg_duckdb.so`, `libduckdb.so` | `make pg_duckdb` | DuckDB from `pg_duckdb/third_party/duckdb` with json, icu, httpfs (httpfs fetched by git) |
-| `mooncake.duckdb_extension` | `make duckdb_mooncake` | Second DuckDB v1.4.1 tree; `moonlink_ffi` staticlib via Corrosion; nanoarrow; CRoaring ≥ 1.x |
+| `mooncake.duckdb_extension` | `make duckdb_mooncake` | Second DuckDB v2.0.1 tree; `moonlink_ffi` staticlib via Corrosion; nanoarrow; CRoaring ≥ 1.x |
 | `pg_mooncake.so` | `make install` (`cargo pgrx install --release`) | Links moonlink through `moonlink_service`. **[pins]** Default features → `storage-fs`, sqlite metadata. Release profile is fat LTO |

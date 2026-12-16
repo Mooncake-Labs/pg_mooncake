@@ -1,0 +1,31 @@
+-- A mirror of an empty table, then its first row, then no rows again.
+CREATE TABLE et (a int PRIMARY KEY);
+CALL mooncake.create_table('et_mc', 'et');
+SELECT count(*) FROM et_mc;
+ count 
+-------
+     0
+(1 row)
+
+INSERT INTO et VALUES (1);
+SELECT * FROM et_mc;
+ a 
+---
+ 1
+(1 row)
+
+DELETE FROM et;
+SELECT count(*) FROM et_mc;
+ count 
+-------
+     0
+(1 row)
+
+CALL mooncake.create_snapshot('et_mc');
+SELECT count(*) FROM et_mc;
+ count 
+-------
+     0
+(1 row)
+
+DROP TABLE et_mc, et;

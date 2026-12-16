@@ -90,7 +90,7 @@ when your local tests (with a locally built extension) pass.
 
 | Path | Language | Role |
 |---|---|---|
-| `src/` | Rust (pgrx 0.16.1) | The extension: `mooncake.*` SQL API, `mooncake` table AM, the `moonlink` background worker |
+| `src/` | Rust (pgrx 0.19.5) | The extension: `mooncake.*` SQL API, `mooncake` table AM, the `moonlink` background worker |
 | `moonlink/` (submodule) | Rust | Ingestion engine inside the worker: CDC from a logical slot, Iceberg writer, Unix-socket RPC server |
 | `pg_duckdb/` (submodule) | C++ | Embeds DuckDB in each backend. Routes queries on `USING mooncake` tables to DuckDB |
 | `duckdb_mooncake/` (submodule) | C++ + Rust FFI | DuckDB extension `mooncake`: gets a snapshot from moonlink, then reads the parquet/puffin files directly |
@@ -116,13 +116,13 @@ when your local tests (with a locally built extension) pass.
 
 The checks are `make test` (pg_regress) and the end-to-end gate `scripts/e2e-smoke.sh`, which covers what pg_regress
 cannot: moonlink down or hung, restarts, crashes, DDL and TRUNCATE on sources. See TESTING.md for both and for CI
-(`.github/workflows/ci.yml`: `make test` on PostgreSQL 14-18 for pull requests, plus the gate on PostgreSQL 17 and 18 for
-pushes). Run the gate yourself before changing the worker, the RPC client or DROP handling.
+(`.github/workflows/ci.yml`: `make test` on PostgreSQL 14-19 for pull requests, plus the gate on PostgreSQL 17, 18 and
+19 for pushes). Run the gate yourself before changing the worker, the RPC client or DROP handling.
 
 ```bash
 git clone --recurse-submodules https://github.com/Mooncake-Labs/pg_mooncake.git && cd pg_mooncake
-# Rust: rustup picks up rust-toolchain.toml (1.88.0, clippy, rustfmt). pgrx needs rustfmt at build time.
-cargo install --locked cargo-pgrx@0.16.1
+# Rust: rustup picks up rust-toolchain.toml (1.96.0, clippy, rustfmt). pgrx needs rustfmt at build time.
+cargo install --locked cargo-pgrx@0.19.5
 cargo pgrx init --pg17 download --pg18 download    # or --pgNN "$(which pg_config)" for an existing install
 ```
 Build and install for one PG major (repeat with `pg17`):
@@ -150,9 +150,9 @@ Needed only when you change `duckdb_mooncake/`. Build it with `make duckdb_moonc
 CMake: the devcontainer uses vcpkg via `VCPKG_TOOLCHAIN_PATH`, and distro packages such as Ubuntu 24.04's
 `libroaring-dev` 0.2.66 are too old. Corrosion and nanoarrow are fetched by CMake. Then copy
 `duckdb_mooncake/build/release/extension/mooncake/mooncake.duckdb_extension` into
-`<duckdb.extension_directory>/v1.4.1/linux_amd64/` **without** a `.info` file, which makes the bootstrap INSTALL a no-op,
+`<duckdb.extension_directory>/v2.0.1/linux_amd64/` **without** a `.info` file, which makes the bootstrap INSTALL a no-op,
 and set `duckdb.allow_unsigned_extensions = true` and `duckdb.autoinstall_known_extensions = false`. Both DuckDB trees
-(`pg_duckdb/third_party/duckdb`, `duckdb_mooncake/duckdb`) must be the same version (v1.4.1).
+(`pg_duckdb/third_party/duckdb`, `duckdb_mooncake/duckdb`) must be the same version (v2.0.1).
 
 ## 5. Pitfalls
 

@@ -14,7 +14,7 @@ RUN apt update \
 
 USER vscode
 
-RUN cargo install --locked cargo-pgrx@0.16.1 \
+RUN cargo install --locked cargo-pgrx@0.19.5 \
  && cargo pgrx init
 
 RUN cd ~ \

@@ -289,11 +289,9 @@ created again under the same name, which removes it. After a crash, if a mirror 
 
 0.4.0 moves to pg_duckdb 1.2 and DuckDB v2.0.1. Mirrors and their data are kept; moonlink and its storage are unchanged.
 
-<!-- RC: the signed mooncake DuckDB extension for DuckDB v2.0.1 must be in the community repository before this is
-     published. -->
-1. Upgrade only once the `mooncake` DuckDB extension for DuckDB v2.0.1 is available from the community repository.
-   pg_duckdb installs and loads every DuckDB extension of a database when DuckDB starts, so with the new binaries and
-   no such build, every DuckDB query in a database with pg_mooncake fails, mirror reads included.
+1. Make sure the server can reach the DuckDB community extensions repository, which serves the `mooncake` extension
+   for DuckDB v2.0.1. pg_duckdb installs and loads every DuckDB extension of a database when DuckDB starts, so if the
+   new binaries can't get that build, every DuckDB query in a database with pg_mooncake fails, mirror reads included.
 2. Build and install pg_duckdb 1.2.2 and pg_mooncake 0.4.0 (see [Installation](#installation)), then restart Postgres.
 3. In each database that has pg_mooncake:
    ```sql

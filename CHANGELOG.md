@@ -4,8 +4,6 @@ pg_mooncake 0.4.0 runs on upstream pg_duckdb 1.2 and DuckDB v2.0.1. It is based 
 integration proposed by Feng Ruohang (Vonng).
 
 ### Upgrading from 0.3
-<!-- RC: the signed mooncake DuckDB extension for DuckDB v2.0.1 must be in the community repository before 0.4.0 is
-     released: CREATE EXTENSION and ALTER EXTENSION ... UPDATE install it from there. -->
 - Install pg_duckdb 1.2.1 or later (the bundled one is 1.2.2) and pg_mooncake 0.4.0, restart Postgres, then run
   `ALTER EXTENSION pg_duckdb UPDATE;` and `ALTER EXTENSION pg_mooncake UPDATE;` in each database that has
   pg_mooncake. Mirrors are kept: moonlink and its data are unchanged. See the README's
